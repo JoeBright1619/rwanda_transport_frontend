@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Bus, Lock, Mail } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -35,11 +35,11 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-blue-100">
-            <Bus className="size-8 text-blue-600" />
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-emerald-50">
+            <Bus className="size-8 text-emerald-700" />
           </div>
           <CardTitle className="text-2xl">Rwanda Transport System</CardTitle>
           <CardDescription>
@@ -87,7 +87,7 @@ export function LoginPage() {
 
           <div className="mt-6 flex items-center justify-center text-sm text-slate-600">
             <span>New here?</span>
-            <Link to="/register" className="ml-2 font-medium text-blue-700 hover:underline">
+            <Link to="/register" className="ml-2 font-medium text-emerald-700 hover:underline">
               Create an account
             </Link>
           </div>

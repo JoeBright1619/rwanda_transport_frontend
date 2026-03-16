@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Bus, Building2, Lock, Mail, Phone, User } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -67,11 +67,11 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-blue-100">
-            <Bus className="size-8 text-blue-600" />
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-emerald-50">
+            <Bus className="size-8 text-emerald-700" />
           </div>
           <CardTitle className="text-2xl">Create your account</CardTitle>
           <CardDescription>
@@ -172,9 +172,9 @@ export function RegisterPage() {
                   required
                 />
               </div>
-              {!passwordsMatch ? (
+              {passwordsMatch ? null : (
                 <p className="text-xs text-red-600">Passwords do not match</p>
-              ) : null}
+              )}
             </div>
 
             <Button type="submit" className="w-full" disabled={loading || !passwordsMatch}>
@@ -184,7 +184,7 @@ export function RegisterPage() {
 
           <div className="mt-6 flex items-center justify-center text-sm text-slate-600">
             <span>Already have an account?</span>
-            <Link to="/login" className="ml-2 font-medium text-blue-700 hover:underline">
+            <Link to="/login" className="ml-2 font-medium text-emerald-700 hover:underline">
               Back to login
             </Link>
           </div>
