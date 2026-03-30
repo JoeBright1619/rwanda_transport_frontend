@@ -1,216 +1,178 @@
-# Smart Public Transport Tracking and Fleet Management System – IDE Agent Guidelines
+# Smart Public Transport Tracking & Fleet Management – Frontend Agent Guidelines
 
-Always improve existing components instead of generating new ones unless necessary.
+> **Scope:** This file governs all AI-assisted work inside `prototype/frontend/`.
+> For domain rules shared with the backend, see `prototype/shared/guidelines/Guidelines.md`.
+
+Always improve existing components instead of generating new ones unless strictly necessary.
 
 ---
 
 ## 1. General Coding Guidelines
-- Use React functional components with TypeScript.
-- Keep components small and reusable; avoid >200 lines per file.
-- Refactor repeated code into helper functions in `src/app/lib`.
-- Avoid inline styles; use Tailwind or CSS in `src/styles`.
-- Use clear, descriptive variable names tied to transport operations.
-- Prefer importing existing UI components over creating new ones.
-- Only create new components if functionality cannot be reused.
+- Use React functional components with TypeScript strictly (`strict: true`).
+- Keep files under 200 lines; extract sub-components or helpers when approaching the limit.
+- Refactor repeated logic into helper functions placed in `src/app/lib/`.
+- Never use inline styles; use Tailwind utility classes or CSS in `src/styles/`.
+- Use clear, transport-domain-specific variable names (e.g., `activeVehicleCount`, `delayedRoutes`).
+- Prefer importing existing UI components (`src/app/components/ui/`) over creating new ones.
+- Only create new components when a feature genuinely cannot reuse existing elements.
+- All new files must have a `.tsx` extension for components and `.ts` for utilities/types.
 
 ---
 
-## 2. Project Architecture Guidelines
-- `components/pages`: Full pages representing system modules.
-- `components/ui`: Reusable UI elements (cards, buttons, tables, badges, panels).
-- `components/layout`: Layout elements (navigation bars, sidebars, headers).
-- `components/figma`: Auto-generated Figma components; use sparingly.
-- `lib`: Utilities, mock data, simulation logic.
-- `styles`: Global CSS, Tailwind setup, theme styles.
+## 2. Project Architecture
+```
+src/
+├── main.tsx                  # App entry point
+├── app/
+│   ├── App.tsx               # Root component with RouterProvider
+│   ├── routes.tsx            # All application routes (react-router v7)
+│   ├── components/
+│   │   ├── pages/            # Full-page modules (one per system feature)
+│   │   ├── ui/               # Reusable UI primitives (shadcn/radix-based)
+│   │   ├── layout/           # MainLayout, Sidebar, TopNav
+│   │   ├── figma/            # Auto-generated Figma exports – use sparingly
+│   │   └── ProtectedRoute.tsx
+│   └── lib/
+│       ├── types.ts          # Shared TypeScript interfaces
+│       ├── mock-data.ts      # Simulated transport data (Kigali, Rwanda)
+│       ├── use-vehicle-simulation.ts  # Real-time vehicle movement hook
+│       └── auth-context.tsx  # Auth state & role management
+└── styles/
+    └── theme.css             # Global CSS variables and theme tokens
+```
 
 ---
 
-## 3. Transport System Design Guidelines
-- Interface represents a smart public transport monitoring platform.
-- Emphasize professional fleet management dashboards:
-  - Real-time monitoring
-  - Vehicle tracking
-  - Route management
-  - Operational analytics
-- Avoid consumer-style designs (e.g., e-commerce layouts).
-- Maintain consistent typography, spacing, and alignment.
+## 3. System Modules (Pages)
+Each route corresponds to a system module. Do not rename or remove existing routes:
+
+| Path | Component | Purpose |
+|---|---|---|
+| `/` | `Dashboard` | Operational overview & KPIs |
+| `/tracking` | `VehicleTracking` | Live map with vehicle positions |
+| `/fleet` | `FleetManagement` | Fleet inventory & status |
+| `/routes` | `RouteManagement` | Route configuration & stops |
+| `/arrivals` | `ArrivalTimes` | ETA predictions per stop |
+| `/passenger` | `PassengerApp` | Passenger-facing view |
+| `/dispatch` | `Dispatch` | Trip assignment & dispatching |
+| `/drivers` | `Drivers` | Driver profiles & assignments |
+| `/maintenance` | `Maintenance` | Maintenance scheduling & logs |
+| `/analytics` | `Analytics` | Performance charts & reports |
+| `/alerts` | `Alerts` | System alerts & notifications |
+| `/admin` | `Administration` | User & system configuration |
+| `/security` | `Security` | Access control settings |
 
 ---
 
-## 4. Dashboard Layout Guidelines
-- Dashboards must include:
-  - Top navigation bar with system title and user profile.
-  - Sidebar navigation for modules.
-  - Main content area with statistics cards, charts, tables.
-- Highlight important operational metrics:
-  - Active vehicles
-  - Delayed routes
-  - Fleet utilization
-  - Passenger demand
-- Allow minor theme color tweaks for readability, but keep professional look.
+## 4. Transport System Design Guidelines
+- This is a **professional fleet management platform**, not a consumer app.
+- Emphasize operational visibility:
+  - Real-time vehicle tracking on map (Leaflet / React-Leaflet)
+  - Route performance and delay indicators
+  - Fleet utilization and maintenance status
+  - Passenger demand and analytics
+- Avoid e-commerce or social-media design patterns.
+- Maintain consistent typography, spacing, and color from `theme.css`.
 
 ---
 
-## 5. Page Design Guidelines
-- Each system module page should include:
-  1. Page header with title and optional description.
-  2. Filter or control panel for module-specific actions.
-  3. Data visualization components (charts, graphs, KPI cards).
-  4. Tables or lists for detailed information.
-- Avoid long scrolling; group related content in sections.
+## 5. Dashboard & Page Layout Rules
+- Every dashboard must have:
+  1. Top navigation bar (system title + user profile + notifications).
+  2. Sidebar navigation linking module pages.
+  3. Main content area with KPI stat cards, charts, and data tables.
+- Key metrics to always surface: active vehicles, delayed routes, fleet utilization, passenger demand.
+- Each module page must include:
+  1. Page header (title + optional description/breadcrumb).
+  2. Filter/control panel for module-specific actions.
+  3. Data visualization (charts, KPI cards).
+  4. Detailed data table or list.
+- Avoid excessive scroll; group related content into clearly defined sections.
 
 ---
 
 ## 6. Data Visualization Guidelines
-- Use charts for:
-  - Vehicle activity
-  - Route performance
-  - Passenger demand trends
-  - Fleet maintenance metrics
-- Use tables for:
-  - Vehicle lists
-  - Driver information
-  - Route schedules
-  - Maintenance records
-- Populate with existing simulated/mock data from `lib/use-vehicle-simulation.ts` and `lib/mock-data.ts`.
-- Avoid overcrowding pages with too many charts.
+- **Charts** (via Recharts): vehicle activity, route performance, passenger trends, maintenance metrics.
+- **Maps** (via React-Leaflet): vehicle locations, route paths, stop markers — Kigali, Rwanda coordinates.
+- **Tables**: vehicle lists, driver records, route schedules, maintenance logs.
+- All visualizations must use data from `lib/mock-data.ts` or `lib/use-vehicle-simulation.ts`. Do not invent new data sources.
+- Do not crowd a page with more than 3 charts. Prefer summary cards + one main chart.
 
 ---
 
 ## 7. Simulation & Mock Data Guidelines
-- Do **not create new simulation modules**; use existing ones in `lib`.
-- All data components should use existing mock data for:
-  - Vehicle locations
-  - Arrival times
-  - Route progress
-  - Fleet activity
-- Use mock data to populate dashboards and tables to make the interface look live.
+- **Do not create new simulation modules.** Use `lib/use-vehicle-simulation.ts` exclusively.
+- All dashboards and tables must populate from `lib/mock-data.ts` exports:
+  - `mockVehicles`, `mockRoutes`, `mockStops`, `mockDrivers`, `mockTrips`, `mockMaintenanceRecords`, `mockAlerts`, `mockAnalytics`, `mockUsers`
+- Kigali coordinates are the geographic reference for all map features.
 
 ---
 
 ## 8. UI Component Guidelines
-- Buttons, cards, tables, badges, and panels should reflect transport operations.
-- Buttons example:
-  - Primary: Add Vehicle, Dispatch Driver, Update Route, View Tracking.
-  - Secondary: Optional actions supporting main tasks.
-- Maintain consistent spacing, colors, and typography from `theme.css`.
-- Avoid generating decorative UI; keep professional.
+- Buttons, cards, badges, and panels must reflect transport operations:
+  - **Primary actions**: Add Vehicle, Dispatch Driver, Update Route, Acknowledge Alert.
+  - **Secondary actions**: Export, Filter, View Details.
+- Spacing, colors, and typography must align with `theme.css` tokens.
+- Do not add purely decorative UI elements.
+- Use `sonner` for toast notifications; `lucide-react` for all icons.
 
 ---
 
-## 9. Tables and Lists
-- Tables for operational data must:
-  - Support sorting and filtering.
-  - Use mock/simulated data.
-  - Follow professional fleet management style.
-- Examples: VehicleTable, DriverList, RouteTable, MaintenanceLog.
+## 9. Naming Conventions
+- Components: PascalCase, transport-domain-specific names.
+  - ✅ `VehicleCard`, `RouteTable`, `DriverList`, `FleetStatusCard`, `ArrivalTimePanel`
+  - ❌ `Component1`, `CardWidget`, `MyTable`
+- Hooks: `use` prefix + descriptive name (`useVehicleSimulation`, `useAuth`).
+- Types/interfaces: PascalCase matching domain entities (`Vehicle`, `Driver`, `Route`, `Trip`, `Alert`).
+- Files: same name as the primary export (`VehicleTracking.tsx`, `mock-data.ts`).
 
 ---
 
-## 10. Naming Conventions
-- Use transport-specific descriptive names:
-  - VehicleCard
-  - RouteTable
-  - DriverList
-  - FleetStatusCard
-  - ArrivalTimePanel
-- Avoid generic names like Component1, CardWidget.
+## 10. Tailwind v4 Usage Rules
+- This project uses **Tailwind CSS v4** (via `@tailwindcss/vite`). Syntax differences apply:
+  - Use CSS-first config in `styles/theme.css` with `@theme {}` blocks.
+  - Do not generate a `tailwind.config.js`; configuration lives in CSS.
+  - Arbitrary values are supported: `bg-[#1a2b3c]`, `w-[320px]`.
+- Never mix Tailwind v3 and v4 patterns in the same file.
+- Use `tailwind-merge` (`twMerge`) and `clsx` for conditional class composition.
 
 ---
 
 ## 11. Responsiveness Guidelines
-- Design should work on:
-  - Desktop screens
-  - Laptops
-  - Tablets
-- Use flex or grid layouts; avoid fixed widths.
-- Ensure dashboards remain readable at different screen sizes.
+- Target: **desktop-first** (fleet management consoles run on workstations/large displays).
+- Also support: laptops (1280px+) and tablets (768px+). Mobile is out of scope.
+- Use Tailwind flex/grid layouts; avoid fixed pixel widths.
+- Dashboards must remain readable and functional at 1280×800 viewport.
 
 ---
 
-## 12. Security & Access Control
-- Protected pages should use `ProtectedRoute`.
-- Administrative features should require authentication.
-- Avoid exposing sensitive actions in pages accessible to passengers.
+## 12. Authentication & Access Control
+- All protected routes must be wrapped in `<ProtectedRoute>`.
+- Roles: `admin`, `operator`, `dispatcher`, `passenger` (defined in `lib/types.ts`).
+- Administrative features (admin, security pages) must be restricted to `admin` role.
+- The `passenger` role must never see fleet management actions (dispatch, maintenance, etc.).
+- Use `auth-context.tsx` for reading auth state; never store tokens in `localStorage` directly.
 
 ---
 
 ## 13. Theme & Styling Guidelines
-- Use `theme.css` as primary style reference.
-- Subtle color tweaks allowed for clarity on cards, charts, and alerts.
-- Avoid introducing completely new palettes; maintain professional dashboard look.
-- Use consistent typography, spacing, and iconography across all modules.
+- `theme.css` is the single source of truth for colors, font sizes, spacing, and shadows.
+- Minor color tweaks for chart series, severity badges, and status indicators are allowed.
+- Do not introduce new font families or color palettes.
+- Use consistent iconography through `lucide-react` only.
 
 ---
 
 ## 14. Real-World Workflow Alignment
-- Pages and dashboards should reflect **real fleet operator workflows**.
+- Pages and dashboards must reflect **real fleet operator workflows**.
 - Prioritize **operational visibility and monitoring** over decorative UI.
-- Data panels should make sense in the context of public transport operations.
+- Every data panel must make logical sense in the context of public transport operations in Kigali, Rwanda.
 
 ---
 
 ## 15. AI Modification Rules
-- Only modify existing components unless functionality requires a new one.
+- Only modify existing components unless new functionality genuinely requires a new one.
 - When generating or changing UI, maintain consistency with the system theme and professional style.
-- Ensure all mock data used aligns with existing simulations.
-<!--
-
-System Guidelines
-
-Use this file to provide the AI with rules and guidelines you want it to follow.
-This template outlines a few examples of things you can add. You can add your own sections and format it to suit your needs
-
-TIP: More context isn't always better. It can confuse the LLM. Try and add the most important rules you need
-
-# General guidelines
-
-Any general rules you want the AI to follow.
-For example:
-
-* Only use absolute positioning when necessary. Opt for responsive and well structured layouts that use flexbox and grid by default
-* Refactor code as you go to keep code clean
-* Keep file sizes small and put helper functions and components in their own files.
-
---------------
-
-# Design system guidelines
-Rules for how the AI should make generations look like your company's design system
-
-Additionally, if you select a design system to use in the prompt box, you can reference
-your design system's components, tokens, variables and components.
-For example:
-
-* Use a base font-size of 14px
-* Date formats should always be in the format “Jun 10”
-* The bottom toolbar should only ever have a maximum of 4 items
-* Never use the floating action button with the bottom toolbar
-* Chips should always come in sets of 3 or more
-* Don't use a dropdown if there are 2 or fewer options
-
-You can also create sub sections and add more specific details
-For example:
-
-
-## Button
-The Button component is a fundamental interactive element in our design system, designed to trigger actions or navigate
-users through the application. It provides visual feedback and clear affordances to enhance user experience.
-
-### Usage
-Buttons should be used for important actions that users need to take, such as form submissions, confirming choices,
-or initiating processes. They communicate interactivity and should have clear, action-oriented labels.
-
-### Variants
-* Primary Button
-  * Purpose : Used for the main action in a section or page
-  * Visual Style : Bold, filled with the primary brand color
-  * Usage : One primary button per section to guide users toward the most important action
-* Secondary Button
-  * Purpose : Used for alternative or supporting actions
-  * Visual Style : Outlined with the primary color, transparent background
-  * Usage : Can appear alongside a primary button for less important actions
-* Tertiary Button
-  * Purpose : Used for the least important actions
-  * Visual Style : Text-only with no border, using primary color
-  * Usage : For actions that should be available but not emphasized
--->
+- All mock data used must align with the existing `lib/mock-data.ts` structures and Kigali geography.
+- When in doubt about an entity structure, refer to `lib/types.ts` — it is the source of truth for domain types.
+- Cross-cutting concerns (naming, API contracts, domain logic) are governed by `prototype/shared/guidelines/Guidelines.md`.

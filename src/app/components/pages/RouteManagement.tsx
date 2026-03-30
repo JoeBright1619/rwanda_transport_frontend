@@ -1,9 +1,12 @@
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import { mockRoutes } from '../../lib/mock-data';
-import { Route as RouteIcon, MapPin, Clock, Edit, Trash2, Plus } from 'lucide-react';
+import { Route as RouteIcon, MapPin, Clock, Edit, Trash2 } from 'lucide-react';
+import { CreateRouteModal } from './route-management/CreateRouteModal.tsx';
+import { RouteManagementTools } from './route-management/RouteManagementTools.tsx';
 
 export function RouteManagement() {
   return (
@@ -13,10 +16,7 @@ export function RouteManagement() {
           <h1 className="text-2xl font-bold">Route Management</h1>
           <p className="text-slate-600">Manage bus routes and stops</p>
         </div>
-        <Button>
-          <Plus className="mr-2 size-4" />
-          Create New Route
-        </Button>
+        <CreateRouteModal />
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -121,6 +121,8 @@ export function RouteManagement() {
           </Table>
         </CardContent>
       </Card>
+
+      <RouteManagementTools />
 
       <div className="grid gap-4 md:grid-cols-2">
         {mockRoutes.map((route) => (
